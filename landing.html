@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lestara Enviro · Sensor surya, ERP, dan pasar untuk kebun dan kandang</title>
+<meta name="description" content="Lestara Enviro dari Purwokerto: alat IoE bertenaga surya, ERP dengan prediksi panen dan penjualan, serta platform jual beli hasil tani dan ternak dalam satu sistem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · macrostructure: Field-to-Market Pipeline (custom) · tone: technical-earthy, meyakinkan · anchor hue: 130 (klorofil)
+ * theme: custom · vibe: "tanah gelap, daun menyala, matahari pagi" · paper oklch(17% 0.025 160) / oklch(96.5% 0.014 95)
+ * accent oklch(87% 0.19 128) klorofil · secondary oklch(82% 0.15 78) surya · display: Bricolage Grotesque · body: Instrument Sans · mono: JetBrains Mono
+ * axes: dark+light split / geometric-grotesk / chromatic-green · nav: N5 floating pill · footer: Ft5 statement · enrichment: Tier B hand-built SVG
+ * Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V5
+ */
+
+/* ============ TOKENS (ubah warna/huruf di sini saja) ============ */
+:root{
+  --color-night: oklch(17% 0.025 160);
+  --color-night-2: oklch(22% 0.03 160);
+  --color-night-3: oklch(28% 0.035 158);
+  --color-paper: oklch(96.5% 0.014 95);
+  --color-paper-2: oklch(92.5% 0.02 95);
+  --color-ink: oklch(22% 0.03 160);
+  --color-ink-soft: oklch(42% 0.025 160);
+  --color-mist: oklch(88% 0.02 150);
+  --color-mist-soft: oklch(72% 0.025 150);
+  --color-leaf: oklch(87% 0.19 128);
+  --color-leaf-deep: oklch(52% 0.14 140);
+  --color-sun: oklch(82% 0.15 78);
+  --color-soil: oklch(48% 0.07 55);
+  --color-line-dark: oklch(100% 0 0 / 0.12);
+  --color-line-light: oklch(22% 0.03 160 / 0.14);
+  --color-focus: oklch(87% 0.19 128);
+  --color-focus-light: oklch(45% 0.15 140);
+  --color-wa: oklch(62% 0.16 150);
+
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --text-xs: 0.78rem;
+  --text-sm: 0.9rem;
+  --text-md: 1.05rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.6rem;
+  --text-2xl: clamp(1.9rem, 1.2rem + 2.6vw, 3rem);
+  --text-display: clamp(2.4rem, 1.2rem + 4.6vw, 4.7rem);
+
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 5rem;
+  --space-4xl: 8rem;
+
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+
+  --rule-thin: 1px;
+  --ease-out: cubic-bezier(.22,.8,.26,1);
+  --ease-in: cubic-bezier(.55,.06,.68,.19);
+  --ease-in-out: cubic-bezier(.65,.05,.36,1);
+  --dur-fast: 140ms;
+  --dur-mid: 260ms;
+  --dur-slow: 900ms;
+  --measure: 62ch;
+  --page: 1180px;
+}
+
+/* ============ BASE ============ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--font-body);font-size:var(--text-md);line-height:1.6;color:var(--color-ink);background:var(--color-paper);-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+h1,h2,h3{font-family:var(--font-display);font-style:normal;line-height:1.04;letter-spacing:-0.02em;margin:0;overflow-wrap:anywhere;min-width:0}
+p{margin:0}
+a{color:inherit}
+.wrap{width:100%;max-width:var(--page);margin-inline:auto;padding-inline:clamp(1.1rem,4vw,2.5rem)}
+.mono{font-family:var(--font-mono)}
+:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}
+.on-light :focus-visible{outline-color:var(--color-focus-light)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.placeholder{font-family:var(--font-mono);font-size:.85em;background:var(--color-sun);color:var(--color-ink);padding:0 .35em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* ============ BUTTONS ============ */
+.btn{display:inline-flex;align-items:center;gap:.6em;white-space:nowrap;font:600 var(--text-md)/1 var(--font-body);padding:1rem 1.4rem;border-radius:var(--radius-pill);border:var(--rule-thin) solid transparent;text-decoration:none;cursor:pointer;transition:transform var(--dur-fast) var(--ease-out),background-color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
+.btn-leaf{background:var(--color-leaf);color:var(--color-night)}
+.btn-leaf:hover{background:var(--color-mist)}
+.btn-ghost{color:var(--color-mist);border-color:var(--color-line-dark)}
+.btn-ghost:hover{border-color:var(--color-mist-soft);background:var(--color-night-2)}
+.btn-ink{background:var(--color-ink);color:var(--color-paper)}
+.btn-ink:hover{background:var(--color-night-3)}
+.btn svg{width:1.1em;height:1.1em;flex:none}
+
+/* ============ NAV (floating pill) ============ */
+.nav{position:sticky;top:0;z-index:20;padding-top:var(--space-sm)}
+.nav-pill{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);background:oklch(17% 0.025 160 / 0.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:var(--rule-thin) solid var(--color-line-dark);border-radius:var(--radius-pill);padding:.45rem .45rem .45rem 1.1rem}
+.brand{display:flex;align-items:center;gap:.55rem;color:var(--color-paper);text-decoration:none;font:700 1.15rem/1 var(--font-display);letter-spacing:-.01em;white-space:nowrap}
+.brand svg{width:28px;height:28px}
+.nav-links{display:flex;gap:var(--space-lg);list-style:none;margin:0;padding:0}
+.nav-links a{color:var(--color-mist-soft);text-decoration:none;font-size:var(--text-sm);white-space:nowrap;transition:color var(--dur-fast) var(--ease-out)}
+.nav-links a:hover{color:var(--color-paper)}
+.nav .btn{padding:.7rem 1.05rem;font-size:var(--text-sm)}
+@media (max-width:860px){.nav-links{display:none}}
+@media (max-width:380px){.nav .btn .long{display:none}}
+
+/* ============ HERO ============ */
+.hero{background:var(--color-night);color:var(--color-mist);position:relative;isolation:isolate;margin-top:calc(-1 * (var(--space-sm) + 3.4rem));padding-top:calc(var(--space-sm) + 3.4rem)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 50% at 78% 38%, oklch(87% 0.19 128 / 0.10), transparent 70%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--space-2xl);align-items:center;padding-block:var(--space-3xl) var(--space-2xl)}
+.hero h1{font-size:var(--text-display);color:var(--color-paper);font-weight:800}
+.hero h1 .hl{color:var(--color-leaf)}
+.hero-lede{margin-top:var(--space-lg);max-width:52ch;font-size:var(--text-lg);line-height:1.55;color:var(--color-mist)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-top:var(--space-xl)}
+.hero-facts{display:flex;flex-wrap:wrap;gap:var(--space-xs) var(--space-lg);margin-top:var(--space-xl);padding:0;list-style:none;font-size:var(--text-sm);color:var(--color-mist-soft)}
+.hero-facts li{display:flex;align-items:center;gap:.5em}
+.hero-facts li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--color-leaf)}
+
+.scene{position:relative}
+.scene svg.landscape{width:100%;height:auto}
+.readout{position:relative;margin:-16% 0 0 auto;width:min(280px,72%);background:oklch(22% 0.03 160 / 0.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:var(--rule-thin) solid var(--color-line-dark);border-radius:var(--radius-md);padding:var(--space-md);font-size:var(--text-sm);box-shadow:0 30px 60px -30px oklch(0% 0 0 / .7)}
+.readout-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);font-family:var(--font-mono);font-size:var(--text-xs);color:var(--color-mist-soft)}
+.live{display:inline-flex;align-items:center;gap:.4em;color:var(--color-leaf)}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:blink 2.4s var(--ease-in-out) infinite}
+.readout dl{display:grid;grid-template-columns:1fr auto;gap:.35rem var(--space-sm);margin:var(--space-sm) 0}
+.readout dt{color:var(--color-mist-soft)}
+.readout dd{margin:0;font-family:var(--font-mono);color:var(--color-paper);text-align:right}
+.forecast{border-top:var(--rule-thin) solid var(--color-line-dark);padding-top:var(--space-sm)}
+.forecast p{font-size:var(--text-xs);color:var(--color-mist-soft)}
+.forecast strong{display:block;font:600 var(--text-md)/1.3 var(--font-body);color:var(--color-sun);margin-top:2px}
+.readout small{display:block;margin-top:var(--space-xs);font-size:.7rem;color:var(--color-mist-soft);opacity:.8}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);padding-top:var(--space-2xl)}
+  .scene{margin-bottom:var(--space-2xl)}
+  .readout{width:min(320px,88%);margin-top:-10%}
+}
+
+/* svg animation */
+.pulse{animation:ping 3s var(--ease-out) infinite;transform-box:fill-box;transform-origin:center}
+.pulse.d2{animation-delay:.6s}.pulse.d3{animation-delay:1.2s}.pulse.d4{animation-delay:1.8s}.pulse.d5{animation-delay:2.4s}.pulse.d6{animation-delay:.3s}
+.flow{stroke-dasharray:4 7;animation:flow 1.6s linear infinite}
+.sunray{animation:breathe 5s var(--ease-in-out) infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}70%,100%{transform:scale(2.6);opacity:0}}
+@keyframes flow{to{stroke-dashoffset:-22}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes breathe{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+
+/* ============ PROBLEM STRIP ============ */
+.strip{background:var(--color-night);color:var(--color-mist);border-top:var(--rule-thin) solid var(--color-line-dark)}
+.strip .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.strip-item{padding:var(--space-xl) var(--space-lg) var(--space-xl) 0}
+.strip-item + .strip-item{padding-left:var(--space-lg);border-left:var(--rule-thin) solid var(--color-line-dark)}
+.strip-item p{font-size:var(--text-sm);color:var(--color-mist-soft);margin-top:var(--space-xs);max-width:36ch}
+.strip-item h3{font-size:var(--text-lg);color:var(--color-paper);font-weight:700}
+@media (max-width:760px){
+  .strip .wrap{grid-template-columns:minmax(0,1fr)}
+  .strip-item,.strip-item + .strip-item{padding:var(--space-lg) 0;border-left:0}
+  .strip-item + .strip-item{border-top:var(--rule-thin) solid var(--color-line-dark)}
+}
+
+/* ============ SECTION HEAD ============ */
+.section{padding-block:var(--space-4xl)}
+.head{display:grid;gap:var(--space-md);max-width:760px;margin-bottom:var(--space-2xl)}
+.head h2{font-size:var(--text-2xl);font-weight:700}
+.head p{color:var(--color-ink-soft);font-size:var(--text-lg);max-width:var(--measure)}
+@media (max-width:640px){.section{padding-block:var(--space-3xl)}}
+
+/* ============ PIPELINE ============ */
+.pipeline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-lg);position:relative;counter-reset:step}
+.pipeline::before{content:"";position:absolute;top:34px;left:34px;right:34px;height:2px;background:repeating-linear-gradient(90deg,var(--color-leaf-deep) 0 8px,transparent 8px 16px);z-index:0}
+.stage{position:relative;z-index:1}
+.stage-icon{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--color-ink);color:var(--color-leaf);border:6px solid var(--color-paper)}
+.stage-icon svg{width:30px;height:30px}
+.stage .step{font-family:var(--font-mono);font-size:var(--text-xs);color:var(--color-leaf-deep);margin-top:var(--space-lg);letter-spacing:.04em}
+.stage h3{font-size:var(--text-xl);font-weight:700;margin-top:var(--space-2xs)}
+.stage .price{display:inline-block;margin-top:var(--space-sm);font-family:var(--font-mono);font-size:var(--text-sm);background:var(--color-paper-2);padding:.2rem .55rem;border-radius:var(--radius-sm)}
+.stage p{margin-top:var(--space-sm);color:var(--color-ink-soft);max-width:38ch}
+.stage ul{margin:var(--space-md) 0 0;padding:0;list-style:none;display:grid;gap:.4rem;font-size:var(--text-sm)}
+.stage li{display:flex;gap:.55em;align-items:flex-start}
+.stage li::before{content:"";flex:none;width:14px;height:14px;margin-top:.3em;border-radius:3px;background:var(--color-leaf);box-shadow:inset 0 0 0 3px var(--color-paper)}
+@media (max-width:860px){
+  .pipeline{grid-template-columns:minmax(0,1fr);gap:var(--space-2xl)}
+  .pipeline::before{top:34px;bottom:34px;left:33px;right:auto;width:2px;height:auto;background:repeating-linear-gradient(180deg,var(--color-leaf-deep) 0 8px,transparent 8px 16px)}
+  .stage{display:grid;grid-template-columns:68px minmax(0,1fr);column-gap:var(--space-lg)}
+  .stage-icon{grid-row:span 6}
+  .stage .step{margin-top:var(--space-xs)}
+  .stage .price{justify-self:start}
+}
+
+/* ============ AUDIENCE TABS ============ */
+.split{background:var(--color-paper-2)}
+.tabs{display:inline-flex;gap:var(--space-2xs);padding:var(--space-2xs);background:var(--color-paper);border:var(--rule-thin) solid var(--color-line-light);border-radius:var(--radius-pill);margin-bottom:var(--space-xl);max-width:100%}
+.tab{font:600 var(--text-sm)/1 var(--font-body);padding:.8rem 1.1rem;border-radius:var(--radius-pill);border:0;background:transparent;color:var(--color-ink-soft);cursor:pointer;white-space:nowrap;transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)}
+.tab:hover{color:var(--color-ink)}
+.tab[aria-selected="true"]{background:var(--color-ink);color:var(--color-paper)}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-2xl);align-items:center}
+.panel[hidden]{display:none}
+.panel h3{font-size:var(--text-xl);font-weight:700}
+.panel > div > p{margin-top:var(--space-sm);color:var(--color-ink-soft);max-width:var(--measure)}
+.checks{list-style:none;padding:0;margin:var(--space-lg) 0 0;display:grid;gap:var(--space-sm)}
+.checks li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:var(--space-sm);align-items:start}
+.checks li svg{width:22px;height:22px;color:var(--color-leaf-deep);margin-top:2px}
+.checks b{display:block;font-weight:600}
+.checks span{color:var(--color-ink-soft);font-size:var(--text-sm)}
+.panel-art{background:var(--color-night);border-radius:var(--radius-lg);padding:var(--space-lg);color:var(--color-mist)}
+.panel-art svg{width:100%;height:auto}
+@media (max-width:860px){.panel{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.tab{padding:.75rem .8rem}}
+
+/* ============ SOLAR ============ */
+.solar{background:var(--color-night);color:var(--color-mist);overflow:hidden;position:relative}
+.solar-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-2xl);align-items:center}
+.solar h2{font-size:var(--text-2xl);color:var(--color-paper);font-weight:700}
+.solar h2 .sun{color:var(--color-sun)}
+.solar p{margin-top:var(--space-md);font-size:var(--text-lg);max-width:var(--measure)}
+.solar .note{font-size:var(--text-sm);color:var(--color-mist-soft);margin-top:var(--space-lg)}
+.solar-art svg{width:100%;height:auto;max-width:480px;margin-inline:auto}
+@media (max-width:860px){.solar-grid{grid-template-columns:minmax(0,1fr)}.solar-art{order:-1}}
+
+/* ============ PRICE + CALC ============ */
+.price-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--space-2xl);align-items:start}
+.price-list{border-top:2px solid var(--color-ink)}
+.price-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-xs) var(--space-lg);padding:var(--space-lg) 0;border-bottom:var(--rule-thin) solid var(--color-line-light)}
+.price-row h3{font-size:var(--text-lg);font-weight:700;font-family:var(--font-display)}
+.price-row p{grid-column:1/-1;color:var(--color-ink-soft);font-size:var(--text-sm);max-width:56ch}
+.price-row .amt{font-family:var(--font-mono);font-weight:500;font-size:var(--text-lg);white-space:nowrap;text-align:right}
+.price-row .amt small{display:block;font-size:var(--text-xs);color:var(--color-ink-soft);font-weight:400}
+.price-row .free{color:var(--color-leaf-deep)}
+.cheaper{margin-top:var(--space-lg);display:flex;gap:var(--space-sm);align-items:flex-start;font-size:var(--text-sm);color:var(--color-ink-soft)}
+.cheaper svg{flex:none;width:22px;height:22px;color:var(--color-leaf-deep)}
+
+.calc{background:var(--color-ink);color:var(--color-mist);border-radius:var(--radius-lg);padding:clamp(1.25rem,3vw,2rem);position:sticky;top:5.5rem}
+.calc h3{font-size:var(--text-xl);color:var(--color-paper);font-weight:700}
+.calc > p{font-size:var(--text-sm);color:var(--color-mist-soft);margin-top:var(--space-xs)}
+.field{margin-top:var(--space-lg)}
+.field-top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-sm);font-size:var(--text-sm)}
+.field-top output{font-family:var(--font-mono);color:var(--color-paper)}
+input[type=range]{width:100%;margin-top:var(--space-xs);accent-color:var(--color-leaf);height:28px;cursor:pointer}
+.total{margin-top:var(--space-xl);padding-top:var(--space-lg);border-top:var(--rule-thin) solid var(--color-line-dark)}
+.total dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem var(--space-md);margin:0;font-size:var(--text-sm)}
+.total dt{color:var(--color-mist-soft)}
+.total dd{margin:0;font-family:var(--font-mono);color:var(--color-paper);text-align:right}
+.total .big{margin-top:var(--space-md);display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-sm);flex-wrap:wrap}
+.total .big span{font-size:var(--text-sm);color:var(--color-mist-soft)}
+.total .big strong{font:700 var(--text-xl)/1.1 var(--font-mono);color:var(--color-leaf)}
+.perday{margin-top:var(--space-sm);font-size:var(--text-sm);color:var(--color-sun)}
+.calc .fine{font-size:.75rem;color:var(--color-mist-soft);margin-top:var(--space-md)}
+@media (max-width:900px){.price-grid{grid-template-columns:minmax(0,1fr)}.calc{position:relative;top:auto}}
+
+/* ============ DOUBT (answering Rp7,5 jt) ============ */
+.doubt{background:var(--color-paper-2)}
+.doubt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-lg)}
+.doubt-card{background:var(--color-paper);border:var(--rule-thin) solid var(--color-line-light);border-radius:var(--radius-md);padding:var(--space-lg)}
+.doubt-card h3{font-size:var(--text-lg);font-weight:700}
+.doubt-card p{margin-top:var(--space-xs);font-size:var(--text-sm);color:var(--color-ink-soft)}
+.doubt-card.accent{background:var(--color-ink);color:var(--color-mist);border-color:var(--color-ink)}
+.doubt-card.accent h3{color:var(--color-leaf)}
+.doubt-card.accent p{color:var(--color-mist)}
+@media (max-width:860px){.doubt-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* ============ FAQ ============ */
+.faq{max-width:820px}
+.faq details{border-bottom:var(--rule-thin) solid var(--color-line-light)}
+.faq summary{list-style:none;cursor:pointer;padding:var(--space-lg) 2.5rem var(--space-lg) 0;font:600 var(--text-lg)/1.35 var(--font-body);position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:.4rem;top:50%;width:12px;height:12px;border-right:2px solid var(--color-ink);border-bottom:2px solid var(--color-ink);transform:translateY(-70%) rotate(45deg);transition:transform var(--dur-mid) var(--ease-out)}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+.faq details p{padding-bottom:var(--space-lg);color:var(--color-ink-soft);max-width:var(--measure)}
+
+/* ============ CTA / FOOTER (statement) ============ */
+.final{background:var(--color-night);color:var(--color-mist);padding-block:var(--space-4xl) var(--space-2xl)}
+.final h2{font-size:var(--text-display);color:var(--color-paper);font-weight:800;max-width:14ch}
+.final h2 .hl{color:var(--color-leaf)}
+.final-lede{margin-top:var(--space-lg);font-size:var(--text-lg);max-width:52ch}
+.final .hero-cta{margin-top:var(--space-xl)}
+.channels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-lg);margin-top:var(--space-3xl);padding-top:var(--space-xl);border-top:var(--rule-thin) solid var(--color-line-dark)}
+.channels h3{font:600 var(--text-sm)/1.3 var(--font-body);color:var(--color-paper)}
+.channels p{font-size:var(--text-sm);color:var(--color-mist-soft);margin-top:var(--space-2xs)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-sm);margin-top:var(--space-3xl);font-size:var(--text-xs);color:var(--color-mist-soft)}
+@media (max-width:860px){.channels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.channels{grid-template-columns:minmax(0,1fr)}}
+
+/* ============ REVEAL ============ */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity 700ms var(--ease-out),transform 700ms var(--ease-out)}
+.reveal.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none !important;transition-duration:120ms !important}
+  .reveal{transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<header class="nav">
+  <div class="wrap">
+    <nav class="nav-pill" aria-label="Navigasi utama">
+      <a class="brand" href="#atas" aria-label="Lestara Enviro, ke atas">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="oklch(87% 0.19 128)" stroke-width="2"/><path d="M9 21c0-6 4-11 13-12-1 8-5 12-11 12" fill="oklch(87% 0.19 128)"/><path d="M10 23l7-7" stroke="oklch(17% 0.025 160)" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Lestara
+      </a>
+      <ul class="nav-links">
+        <li><a href="#cara-kerja">Cara kerja</a></li>
+        <li><a href="#untuk-siapa">Untuk siapa</a></li>
+        <li><a href="#harga">Harga</a></li>
+        <li><a href="#tanya">Tanya jawab</a></li>
+      </ul>
+      <a class="btn btn-leaf js-wa" href="#kontak" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+        <span>Chat <span class="long">WhatsApp</span></span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="atas">
+
+<!-- ================= HERO ================= -->
+<section class="hero" aria-labelledby="judul">
+  <div class="wrap hero-grid">
+    <div>
+      <h1 id="judul">Kebun dan kandang Anda, kini <span class="hl">bisa bicara.</span></h1>
+      <p class="hero-lede">Lestara memasang sensor bertenaga surya di greenhouse dan kandang, membaca datanya dengan AI, lalu membantu Anda menjual hasilnya. Satu sistem, dari lahan sampai pembeli.</p>
+      <div class="hero-cta">
+        <a class="btn btn-leaf js-wa" href="#kontak" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.1-4.4A9 9 0 1 1 21 12Z"/></svg>
+          Konsultasi gratis
+        </a>
+        <a class="btn btn-ghost" href="#harga">Lihat harga</a>
+      </div>
+      <ul class="hero-facts">
+        <li>Jalan tanpa listrik PLN</li>
+        <li>Alat, ERP, dan pasar jadi satu</li>
+        <li>Dari Purwokerto untuk Indonesia</li>
+      </ul>
+    </div>
+
+    <div class="scene">
+      <svg class="landscape" viewBox="0 0 560 420" role="img" aria-label="Ilustrasi greenhouse dan kandang dengan sensor yang mengirim data ke gateway bertenaga surya">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="oklch(22% 0.03 160)"/><stop offset="1" stop-color="oklch(17% 0.025 160)"/></linearGradient>
+          <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="oklch(32% 0.06 145)"/><stop offset="1" stop-color="oklch(20% 0.03 155)"/></linearGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="oklch(87% 0.19 128 / .22)"/><stop offset="1" stop-color="oklch(87% 0.19 128 / .04)"/></linearGradient>
+          <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="oklch(100% 0 0 / .05)"/></pattern>
+        </defs>
+        <rect width="560" height="420" rx="26" fill="url(#sky)"/>
+        <rect width="560" height="420" rx="26" fill="url(#grid)"/>
+        <!-- sun -->
+        <circle class="sunray" cx="470" cy="70" r="46" fill="oklch(82% 0.15 78 / .14)"/>
+        <circle cx="470" cy="70" r="24" fill="oklch(82% 0.15 78)"/>
+        <!-- hills -->
+        <path d="M0 300 C110 250 190 270 280 285 S450 250 560 270 V420 H0Z" fill="url(#hill)"/>
+        <path d="M0 340 C120 318 260 330 360 338 S500 325 560 330 V420 H0Z" fill="oklch(24% 0.045 150)"/>
+        <!-- crop rows -->
+        <g stroke="oklch(52% 0.14 140 / .55)" stroke-width="2" stroke-linecap="round">
+          <path d="M20 372 L140 360"/><path d="M20 388 L150 376"/><path d="M20 404 L160 392"/>
+        </g>
+        <!-- greenhouse -->
+        <g transform="translate(40 196)">
+          <path d="M0 110 V48 Q0 0 70 0 H120 Q190 0 190 48 V110Z" fill="url(#glass)" stroke="oklch(87% 0.19 128 / .7)" stroke-width="1.5"/>
+          <g stroke="oklch(87% 0.19 128 / .35)" stroke-width="1"><path d="M48 4 V110"/><path d="M95 0 V110"/><path d="M142 4 V110"/><path d="M0 60 H190"/></g>
+          <g fill="oklch(52% 0.14 140)"><circle cx="24" cy="98" r="9"/><circle cx="70" cy="96" r="11"/><circle cx="118" cy="98" r="9"/><circle cx="164" cy="96" r="10"/></g>
+          <g fill="oklch(70% 0.16 30)"><circle cx="66" cy="92" r="2.5"/><circle cx="74" cy="99" r="2.5"/><circle cx="160" cy="92" r="2.5"/></g>
+        </g>
+        <!-- barn -->
+        <g transform="translate(300 226)">
+          <path d="M0 80 V30 L55 0 L110 30 V80Z" fill="oklch(30% 0.05 55)" stroke="oklch(82% 0.15 78 / .6)" stroke-width="1.5"/>
+          <rect x="38" y="40" width="34" height="40" fill="oklch(20% 0.03 55)" stroke="oklch(82% 0.15 78 / .5)"/>
+          <path d="M38 40 L72 80 M72 40 L38 80" stroke="oklch(82% 0.15 78 / .4)"/>
+          <!-- cow -->
+          <g transform="translate(118 52)">
+            <rect x="0" y="0" width="40" height="18" rx="7" fill="oklch(92% 0.01 95)"/>
+            <circle cx="12" cy="7" r="4" fill="oklch(22% 0.03 160)"/><circle cx="28" cy="11" r="3" fill="oklch(22% 0.03 160)"/>
+            <rect x="38" y="-6" width="14" height="12" rx="4" fill="oklch(92% 0.01 95)"/>
+            <g stroke="oklch(92% 0.01 95)" stroke-width="3" stroke-linecap="round"><path d="M6 18 V27"/><path d="M14 18 V27"/><path d="M28 18 V27"/><path d="M35 18 V27"/></g>
+          </g>
+        </g>
+        <!-- solar gateway -->
+        <g transform="translate(246 120)">
+          <path d="M14 70 V180" stroke="oklch(72% 0.025 150)" stroke-width="3"/>
+          <g transform="rotate(-14 14 40)"><rect x="-22" y="30" width="72" height="34" rx="3" fill="oklch(32% 0.07 250)" stroke="oklch(82% 0.15 78)" stroke-width="1.5"/>
+            <g stroke="oklch(82% 0.15 78 / .45)"><path d="M2 30 V64"/><path d="M26 30 V64"/><path d="M-22 47 H50"/></g></g>
+          <rect x="2" y="92" width="24" height="30" rx="4" fill="oklch(22% 0.03 160)" stroke="oklch(87% 0.19 128)" stroke-width="1.5"/>
+          <circle cx="14" cy="104" r="3" fill="oklch(87% 0.19 128)"/>
+          <path d="M6 114 H22" stroke="oklch(87% 0.19 128 / .6)"/>
+          <circle class="pulse" cx="14" cy="104" r="8" fill="none" stroke="oklch(87% 0.19 128)"/>
+        </g>
+        <!-- data lines from sensors to gateway -->
+        <g fill="none" stroke="oklch(87% 0.19 128 / .8)" stroke-width="1.5">
+          <path class="flow" d="M78 268 Q150 200 260 226"/>
+          <path class="flow" d="M200 258 Q230 230 260 226"/>
+          <path class="flow" d="M340 270 Q300 232 260 226"/>
+          <path class="flow" d="M380 300 Q330 262 260 226"/>
+          <path class="flow" d="M150 380 Q200 300 260 226"/>
+          <path class="flow" d="M450 292 Q350 230 260 226"/>
+          <path class="flow" d="M260 226 Q340 150 430 150" stroke="oklch(82% 0.15 78 / .9)"/>
+        </g>
+        <!-- six sensor nodes -->
+        <g fill="oklch(87% 0.19 128)">
+          <circle cx="78" cy="268" r="4.5"/><circle class="pulse" cx="78" cy="268" r="6" fill="none" stroke="oklch(87% 0.19 128)"/>
+          <circle cx="200" cy="258" r="4.5"/><circle class="pulse d2" cx="200" cy="258" r="6" fill="none" stroke="oklch(87% 0.19 128)"/>
+          <circle cx="340" cy="270" r="4.5"/><circle class="pulse d3" cx="340" cy="270" r="6" fill="none" stroke="oklch(87% 0.19 128)"/>
+          <circle cx="380" cy="300" r="4.5"/><circle class="pulse d4" cx="380" cy="300" r="6" fill="none" stroke="oklch(87% 0.19 128)"/>
+          <circle cx="150" cy="380" r="4.5"/><circle class="pulse d5" cx="150" cy="380" r="6" fill="none" stroke="oklch(87% 0.19 128)"/>
+          <circle cx="450" cy="292" r="4.5"/><circle class="pulse d6" cx="450" cy="292" r="6" fill="none" stroke="oklch(87% 0.19 128)"/>
+        </g>
+        <!-- cloud / AI node -->
+        <g transform="translate(430 150)">
+          <circle r="22" fill="oklch(22% 0.03 160)" stroke="oklch(82% 0.15 78)" stroke-width="1.5"/>
+          <text y="5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="oklch(82% 0.15 78)">AI</text>
+        </g>
+      </svg>
+
+      <aside class="readout" aria-label="Contoh tampilan dasbor">
+        <div class="readout-head"><span>Greenhouse A</span><span class="live">langsung</span></div>
+        <dl>
+          <dt>Suhu udara</dt><dd><span class="js-temp">27,4</span>°C</dd>
+          <dt>Kelembapan</dt><dd><span class="js-hum">78</span>%</dd>
+          <dt>Daya baterai</dt><dd>surya · penuh</dd>
+        </dl>
+        <div class="forecast">
+          <p>Prediksi panen</p>
+          <strong>Siap panen ± 12 hari lagi</strong>
+        </div>
+        <small>Ilustrasi tampilan. Angka hanya contoh.</small>
+      </aside>
+    </div>
+  </div>
+
+  <!-- problem strip -->
+  <div class="strip">
+    <div class="wrap">
+      <div class="strip-item">
+        <h3>Tidak perlu lagi menebak kondisi lahan</h3>
+        <p>Kondisi greenhouse dan kandang terpantau dari ponsel, kapan saja.</p>
+      </div>
+      <div class="strip-item">
+        <h3>Tahu kapan panen, sebelum panen</h3>
+        <p>ERP Lestara memprediksi waktu tanam, panen, dan penjualan.</p>
+      </div>
+      <div class="strip-item">
+        <h3>Pembeli sudah menunggu</h3>
+        <p>Hasil panen dan ternak bisa langsung ditawarkan di platform jual beli kami.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CARA KERJA ================= -->
+<section class="section on-light" id="cara-kerja" aria-labelledby="h-cara">
+  <div class="wrap">
+    <div class="head reveal">
+      <h2 id="h-cara">Dari sensor di lahan sampai uang di tangan.</h2>
+      <p>Kebanyakan alat pertanian berhenti di data. Lestara menyambungkan tiga hal yang biasanya terpisah, supaya data benar-benar berubah jadi keputusan dan penjualan.</p>
+    </div>
+
+    <ol class="pipeline">
+      <li class="stage reveal">
+        <div class="stage-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14M19 19a10 10 0 0 0 0-14"/></svg></div>
+        <div class="step">LANGKAH 1 · MERASA</div>
+        <h3>Alat IoE Lestara</h3>
+        <span class="price">Rp7.500.000 / set</span>
+        <p>Satu set berisi 6 sensor, 1 gateway, dan panel surya. Dipasang di greenhouse atau kandang, mengirim data terus-menerus.</p>
+        <ul>
+          <li>Bertenaga surya, cocok untuk lahan tanpa listrik</li>
+          <li>Data terkirim otomatis ke ERP</li>
+        </ul>
+      </li>
+      <li class="stage reveal">
+        <div class="stage-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/><circle cx="19" cy="6" r="1.5" fill="currentColor"/></svg></div>
+        <div class="step">LANGKAH 2 · MEMPREDIKSI</div>
+        <h3>ERP dengan AI</h3>
+        <span class="price">Rp299.000 / kebun / bulan</span>
+        <p>Data sensor diolah menjadi perkiraan yang bisa langsung dipakai untuk merencanakan usaha.</p>
+        <ul>
+          <li>Planting &amp; growing forecast</li>
+          <li>Harvest forecast</li>
+          <li>Sales forecast</li>
+        </ul>
+      </li>
+      <li class="stage reveal">
+        <div class="stage-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h16l-1.5 10h-13Z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg></div>
+        <div class="step">LANGKAH 3 · MENJUAL</div>
+        <h3>Platform jual beli</h3>
+        <span class="price">Gratis</span>
+        <p>Tempat petani, peternak, dan pembeli bertemu. Prediksi panen dari ERP membantu Anda menawarkan hasil lebih awal.</p>
+        <ul>
+          <li>Untuk hasil pertanian dan peternakan</li>
+          <li>Tanpa biaya untuk bergabung</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= UNTUK SIAPA ================= -->
+<section class="section split on-light" id="untuk-siapa" aria-labelledby="h-siapa">
+  <div class="wrap">
+    <div class="head reveal">
+      <h2 id="h-siapa">Dibuat untuk usaha skala menengah.</h2>
+      <p>Cukup besar sehingga kerugian akibat salah perkiraan terasa, tapi belum perlu sistem mahal dari luar negeri.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Pilih jenis usaha">
+      <button class="tab" role="tab" id="tab-gh" aria-controls="p-gh" aria-selected="true">Petani greenhouse</button>
+      <button class="tab" role="tab" id="tab-tr" aria-controls="p-tr" aria-selected="false" tabindex="-1">Peternak</button>
+    </div>
+
+    <div class="panel" id="p-gh" role="tabpanel" aria-labelledby="tab-gh">
+      <div>
+        <h3>Hortikultura greenhouse</h3>
+        <p>Untuk sayur, buah, dan tanaman hortikultura yang ditanam di greenhouse, di mana kondisi lingkungan menentukan hasil.</p>
+        <ul class="checks">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><div><b>Pantau kondisi greenhouse</b><span>Lihat data dari 6 sensor tanpa harus ke lokasi.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><div><b>Rencanakan tanam dan panen</b><span>Planting, growing, dan harvest forecast di satu ERP.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><div><b>Jual sebelum panen menumpuk</b><span>Tawarkan hasil di platform jual beli Lestara, gratis.</span></div></li>
+        </ul>
+      </div>
+      <div class="panel-art" aria-hidden="true">
+        <svg viewBox="0 0 400 260">
+          <rect width="400" height="260" rx="16" fill="oklch(22% 0.03 160)"/>
+          <text x="22" y="34" font-family="JetBrains Mono, monospace" font-size="12" fill="oklch(72% 0.025 150)">ALUR SATU MUSIM TANAM</text>
+          <path d="M30 200 H370" stroke="oklch(100% 0 0 / .12)"/>
+          <path d="M30 200 C90 196 120 170 170 150 S260 70 300 72 S350 80 370 84" fill="none" stroke="oklch(87% 0.19 128)" stroke-width="3"/>
+          <path d="M30 200 C90 196 120 170 170 150 S260 70 300 72 S350 80 370 84 V200Z" fill="oklch(87% 0.19 128 / .1)"/>
+          <g font-family="Instrument Sans, sans-serif" font-size="12" fill="oklch(88% 0.02 150)">
+            <circle cx="40" cy="199" r="5" fill="oklch(87% 0.19 128)"/><text x="30" y="226">Tanam</text>
+            <circle cx="170" cy="150" r="5" fill="oklch(87% 0.19 128)"/><text x="150" y="226">Tumbuh</text>
+            <circle cx="300" cy="72" r="6" fill="oklch(82% 0.15 78)"/><text x="282" y="226">Panen</text>
+            <text x="250" y="56" fill="oklch(82% 0.15 78)">perkiraan panen</text>
+          </g>
+          <path d="M300 80 V200" stroke="oklch(82% 0.15 78 / .5)" stroke-dasharray="4 4"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="panel" id="p-tr" role="tabpanel" aria-labelledby="tab-tr" hidden>
+      <div>
+        <h3>Peternakan</h3>
+        <p>Untuk peternak yang ingin kondisi kandang terpantau terus dan rencana jual ternak lebih pasti.</p>
+        <ul class="checks">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><div><b>Pantau kondisi kandang</b><span>Data dari 6 sensor terkirim ke ponsel, siang dan malam.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><div><b>Tetap jalan di lokasi terpencil</b><span>Panel surya menyalakan alat, tanpa tarik kabel PLN.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><div><b>Rencanakan penjualan</b><span>Sales forecast di ERP, lalu temukan pembeli di platform Lestara.</span></div></li>
+        </ul>
+      </div>
+      <div class="panel-art" aria-hidden="true">
+        <svg viewBox="0 0 400 260">
+          <rect width="400" height="260" rx="16" fill="oklch(22% 0.03 160)"/>
+          <text x="22" y="34" font-family="JetBrains Mono, monospace" font-size="12" fill="oklch(72% 0.025 150)">KANDANG · 24 JAM</text>
+          <g transform="translate(60 80)">
+            <path d="M0 110 V45 L70 0 L140 45 V110Z" fill="oklch(30% 0.05 55)" stroke="oklch(82% 0.15 78 / .7)" stroke-width="1.5"/>
+            <rect x="50" y="55" width="40" height="55" fill="oklch(20% 0.03 55)"/>
+          </g>
+          <g fill="oklch(87% 0.19 128)">
+            <circle cx="80" cy="140" r="5"/><circle cx="180" cy="140" r="5"/><circle cx="130" cy="100" r="5"/>
+          </g>
+          <g fill="none" stroke="oklch(87% 0.19 128 / .7)" stroke-width="1.5" stroke-dasharray="4 6">
+            <path d="M80 140 Q200 60 300 110"/><path d="M180 140 Q240 120 300 110"/><path d="M130 100 Q220 70 300 110"/>
+          </g>
+          <rect x="280" y="80" width="90" height="120" rx="14" fill="oklch(17% 0.025 160)" stroke="oklch(87% 0.19 128)" stroke-width="1.5"/>
+          <rect x="294" y="100" width="62" height="8" rx="4" fill="oklch(87% 0.19 128 / .8)"/>
+          <rect x="294" y="116" width="44" height="8" rx="4" fill="oklch(88% 0.02 150 / .5)"/>
+          <rect x="294" y="132" width="52" height="8" rx="4" fill="oklch(88% 0.02 150 / .5)"/>
+          <rect x="294" y="160" width="62" height="24" rx="6" fill="oklch(82% 0.15 78 / .25)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SURYA ================= -->
+<section class="section solar" aria-labelledby="h-surya">
+  <div class="wrap solar-grid">
+    <div class="reveal">
+      <h2 id="h-surya">Tidak ada listrik di lahan? <span class="sun">Matahari cukup.</span></h2>
+      <p>Banyak kebun dan kandang berada jauh dari jaringan listrik. Setiap set alat Lestara sudah membawa panel surya sendiri, jadi sensor dan gateway tetap bekerja tanpa kabel PLN dan tanpa genset.</p>
+      <p class="note">Ramah lingkungan sejak dari sumber energinya. Itu alasan kami menyebut diri perusahaan teknologi lingkungan.</p>
+    </div>
+    <div class="solar-art" aria-hidden="true">
+      <svg viewBox="0 0 420 340">
+        <circle class="sunray" cx="300" cy="80" r="64" fill="oklch(82% 0.15 78 / .12)"/>
+        <circle cx="300" cy="80" r="34" fill="oklch(82% 0.15 78)"/>
+        <g stroke="oklch(82% 0.15 78 / .5)" stroke-width="2" stroke-linecap="round">
+          <path class="flow" d="M276 110 L190 190"/><path class="flow" d="M300 118 L240 200"/><path class="flow" d="M256 96 L150 180"/>
+        </g>
+        <g transform="translate(70 170) skewX(-18)">
+          <rect width="200" height="90" rx="6" fill="oklch(32% 0.07 250)" stroke="oklch(82% 0.15 78)" stroke-width="2"/>
+          <g stroke="oklch(82% 0.15 78 / .4)"><path d="M50 0V90M100 0V90M150 0V90M0 30H200M0 60H200"/></g>
+        </g>
+        <path d="M170 262 V320" stroke="oklch(72% 0.025 150)" stroke-width="4"/>
+        <path d="M110 320 H260" stroke="oklch(72% 0.025 150 / .5)" stroke-width="2"/>
+        <rect x="186" y="280" width="34" height="34" rx="6" fill="oklch(22% 0.03 160)" stroke="oklch(87% 0.19 128)" stroke-width="2"/>
+        <path d="M196 297 h14 M203 290 v14" stroke="oklch(87% 0.19 128)" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HARGA ================= -->
+<section class="section on-light" id="harga" aria-labelledby="h-harga">
+  <div class="wrap">
+    <div class="head reveal">
+      <h2 id="h-harga">Harga terbuka. Hitung sendiri.</h2>
+      <p>Tidak ada biaya tersembunyi di halaman ini. Pakai kalkulator untuk melihat biaya tahun pertama sesuai ukuran usaha Anda.</p>
+    </div>
+
+    <div class="price-grid">
+      <div>
+        <div class="price-list">
+          <div class="price-row">
+            <h3>Alat IoE Lestara</h3>
+            <div class="amt">Rp7.500.000<small>per set, sekali beli</small></div>
+            <p>6 sensor, 1 gateway, dan panel surya. Untuk satu greenhouse atau satu kandang.</p>
+          </div>
+          <div class="price-row">
+            <h3>ERP Lestara</h3>
+            <div class="amt">Rp299.000<small>per kebun / bulan</small></div>
+            <p>Sales forecast, harvest forecast, serta planting &amp; growing forecast.</p>
+          </div>
+          <div class="price-row">
+            <h3>Platform jual beli</h3>
+            <div class="amt free">Gratis<small>untuk petani, peternak, pembeli</small></div>
+            <p>Tawarkan hasil pertanian dan peternakan langsung ke pembeli.</p>
+          </div>
+        </div>
+        <p class="cheaper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Biaya langganan Lestara jauh lebih rendah dibanding sistem sejenis buatan luar negeri, karena dirancang dan didukung langsung dari Indonesia.</span>
+        </p>
+      </div>
+
+      <form class="calc" aria-labelledby="h-calc" onsubmit="return false">
+        <h3 id="h-calc">Kalkulator biaya</h3>
+        <p>Geser sesuai kebutuhan. Hasilnya langsung berubah.</p>
+
+        <div class="field">
+          <div class="field-top"><label for="c-set">Jumlah set alat</label><output id="o-set" for="c-set">1 set</output></div>
+          <input id="c-set" type="range" min="0" max="10" value="1">
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="c-kebun">Kebun / kandang di ERP</label><output id="o-kebun" for="c-kebun">1 kebun</output></div>
+          <input id="c-kebun" type="range" min="0" max="20" value="1">
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="c-bulan">Lama langganan</label><output id="o-bulan" for="c-bulan">12 bulan</output></div>
+          <input id="c-bulan" type="range" min="1" max="24" value="12">
+        </div>
+
+        <div class="total" aria-live="polite">
+          <dl>
+            <dt>Alat (sekali beli)</dt><dd id="r-alat">Rp7.500.000</dd>
+            <dt>ERP</dt><dd id="r-erp">Rp3.588.000</dd>
+            <dt>Platform jual beli</dt><dd>Rp0</dd>
+          </dl>
+          <div class="big"><span>Total</span><strong id="r-total">Rp11.088.000</strong></div>
+          <p class="perday" id="r-day">Setara sekitar Rp30.400 per hari selama periode ini.</p>
+        </div>
+        <p class="fine">Perhitungan memakai harga di halaman ini. Ongkos kirim dan pemasangan: <span class="placeholder">[ISI SENDIRI]</span></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RAGU Rp7,5 JUTA ================= -->
+<section class="section doubt on-light" aria-labelledby="h-ragu">
+  <div class="wrap">
+    <div class="head reveal">
+      <h2 id="h-ragu">Ragu keluar Rp7,5 juta di depan? Wajar.</h2>
+      <p>Itu angka yang besar untuk usaha tani dan ternak. Ini cara kami membantu Anda memutuskan dengan tenang.</p>
+    </div>
+    <div class="doubt-grid">
+      <div class="doubt-card reveal">
+        <h3>Lihat dulu, baru putuskan</h3>
+        <p>Minta demo langsung dari tim sales lapangan kami, atau temui kami di pameran. Lihat alatnya bekerja sebelum membeli.</p>
+      </div>
+      <div class="doubt-card reveal">
+        <h3>Sekali beli, bukan sewa tanpa ujung</h3>
+        <p>Alat dibayar satu kali. Biaya rutin hanya ERP Rp299.000 per kebun per bulan, dan platform jual belinya gratis.</p>
+      </div>
+      <div class="doubt-card accent reveal">
+        <h3>Skema pembayaran ringan</h3>
+        <p><span class="placeholder">[ISI SENDIRI: skema cicilan / DP / kerja sama kelompok tani, bila sudah tersedia]</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="section on-light" id="tanya" aria-labelledby="h-faq">
+  <div class="wrap">
+    <div class="head reveal">
+      <h2 id="h-faq">Pertanyaan yang sering muncul.</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Apakah alatnya butuh listrik PLN?</summary>
+        <p>Tidak. Setiap set alat sudah dilengkapi panel surya, sehingga bisa dipasang di greenhouse atau kandang yang belum terjangkau listrik.</p>
+      </details>
+      <details>
+        <summary>Apa saja isi satu set alat IoE?</summary>
+        <p>Satu set berisi 6 sensor, 1 gateway, dan panel surya, seharga Rp7.500.000. Jenis sensor yang dipakai: <span class="placeholder">[ISI SENDIRI]</span></p>
+      </details>
+      <details>
+        <summary>Apakah ERP bisa dipakai tanpa membeli alat?</summary>
+        <p><span class="placeholder">[ISI SENDIRI]</span></p>
+      </details>
+      <details>
+        <summary>Berapa biaya platform jual belinya?</summary>
+        <p>Gratis, baik untuk petani dan peternak yang menjual maupun untuk pembeli.</p>
+      </details>
+      <details>
+        <summary>Apakah Lestara melayani di luar Purwokerto?</summary>
+        <p>Ya. Lestara Enviro berbasis di Purwokerto dan melayani seluruh Indonesia serta luar negeri.</p>
+      </details>
+      <details>
+        <summary>Bagaimana cara memesan?</summary>
+        <p>Hubungi kami lewat WhatsApp, temui tim kami di pameran, atau minta kunjungan sales lapangan. Pemerintah daerah dan organisasi juga bisa mengajak kami bekerja sama.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA + FOOTER ================= -->
+<section class="final" id="kontak" aria-labelledby="h-final">
+  <div class="wrap">
+    <h2 id="h-final" class="reveal">Biarkan lahan Anda <span class="hl">ikut bekerja.</span></h2>
+    <p class="final-lede reveal">Ceritakan usaha Anda: greenhouse atau kandang, berapa lokasi, dan di mana. Kami bantu hitung kebutuhan alat dan ERP-nya.</p>
+    <div class="hero-cta">
+      <a class="btn btn-leaf js-wa" href="#kontak" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.1-4.4A9 9 0 1 1 21 12Z"/></svg>
+        Chat via WhatsApp
+      </a>
+      <a class="btn btn-ghost" href="#harga">Hitung biaya dulu</a>
+    </div>
+
+    <div class="channels">
+      <div><h3>WhatsApp</h3><p class="js-wa-text"><span class="placeholder">[ISI SENDIRI]</span></p></div>
+      <div><h3>Pameran</h3><p>Temui kami dan lihat alatnya langsung.</p></div>
+      <div><h3>Sales lapangan</h3><p>Tim kami bisa datang ke lokasi Anda.</p></div>
+      <div><h3>Kerja sama</h3><p>Terbuka untuk pemerintah dan organisasi.</p></div>
+    </div>
+
+    <footer class="foot">
+      <span>© <span class="js-year">2026</span> Lestara Enviro · Purwokerto, Indonesia</span>
+      <span>Teknologi lingkungan untuk pertanian dan peternakan</span>
+    </footer>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  /* ---- WhatsApp link (diisi dari app.py) ---- */
+  var WA = "__WA_NUMBER__";
+  var MSG = encodeURIComponent("Halo Lestara, saya ingin konsultasi tentang alat IoE dan ERP untuk usaha saya.");
+  var ok = /^\d{8,15}$/.test(WA);
+  document.querySelectorAll('.js-wa').forEach(function(a){
+    if(ok){ a.href = "https://wa.me/" + WA + "?text=" + MSG; }
+    else { a.removeAttribute('target'); a.href = "#kontak"; }
+  });
+  if(ok){ document.querySelectorAll('.js-wa-text').forEach(function(p){ p.textContent = "+" + WA; }); }
+  document.querySelectorAll('.js-year').forEach(function(s){ s.textContent = new Date().getFullYear(); });
+
+  /* ---- Tabs ---- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
+  function select(t){
+    tabs.forEach(function(x){
+      var on = x === t;
+      x.setAttribute('aria-selected', on);
+      x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ select(t); });
+    t.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+        var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        select(n); n.focus(); e.preventDefault();
+      }
+    });
+  });
+
+  /* ---- Kalkulator ---- */
+  var PRICE_SET = 7500000, PRICE_ERP = 299000;
+  var rp = function(n){ return "Rp" + Math.round(n).toLocaleString('id-ID'); };
+  var $ = function(id){ return document.getElementById(id); };
+  function calc(){
+    var s = +$('c-set').value, k = +$('c-kebun').value, b = +$('c-bulan').value;
+    $('o-set').textContent = s + " set";
+    $('o-kebun').textContent = k + " kebun";
+    $('o-bulan').textContent = b + " bulan";
+    var alat = s * PRICE_SET, erp = k * PRICE_ERP * b, total = alat + erp;
+    $('r-alat').textContent = rp(alat);
+    $('r-erp').textContent = rp(erp);
+    $('r-total').textContent = rp(total);
+    var perDay = total / (b * 30.4);
+    $('r-day').textContent = total > 0 ? "Setara sekitar " + rp(Math.round(perDay / 100) * 100) + " per hari selama periode ini." : "Platform jual beli tetap gratis.";
+  }
+  ['c-set','c-kebun','c-bulan'].forEach(function(id){ $(id).addEventListener('input', calc); });
+  calc();
+
+  /* ---- Contoh angka bergerak pelan di dasbor ilustrasi ---- */
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce){
+    var t = 27.4, h = 78;
+    setInterval(function(){
+      t = Math.min(29, Math.max(26, t + (Math.random() - .5) * .4));
+      h = Math.min(82, Math.max(74, h + Math.round((Math.random() - .5) * 2)));
+      document.querySelector('.js-temp').textContent = t.toFixed(1).replace('.', ',');
+      document.querySelector('.js-hum').textContent = h;
+    }, 2600);
+  }
+
+  /* ---- Reveal saat discroll ---- */
+  var els = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window && !reduce){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold: .12});
+    els.forEach(function(el){ io.observe(el); });
+  } else { els.forEach(function(el){ el.classList.add('in'); }); }
+})();
+</script>
+</body>
+</html>
